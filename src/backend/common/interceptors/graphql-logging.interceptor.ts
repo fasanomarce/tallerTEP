@@ -5,7 +5,7 @@ import {
   Logger,
   NestInterceptor,
 } from '@nestjs/common';
-import { GqlExecutionContext } from '@nestjs/graphql';
+import { GqlContextType, GqlExecutionContext } from '@nestjs/graphql';
 import { Observable, tap } from 'rxjs';
 
 /**
@@ -18,6 +18,7 @@ export class GraphqlLoggingInterceptor implements NestInterceptor {
 
   /**
    * Registra el campo GraphQL ejecutado y el resultado de su operación.
+   * Ignora contextos que no sean GraphQL para coexistir con la API REST.
    * @param context Contexto de ejecución actual de Nest.
    * @param next Manejador del resolver.
    * @returns Resultado del resolver con registro de finalización o error.
@@ -26,6 +27,10 @@ export class GraphqlLoggingInterceptor implements NestInterceptor {
     context: ExecutionContext,
     next: CallHandler,
   ): Observable<unknown> {
+    if (context.getType<GqlContextType>() !== 'graphql') {
+      return next.handle();
+    }
+
     const info = GqlExecutionContext.create(context).getInfo();
     const fieldName: string = info.fieldName;
 

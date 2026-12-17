@@ -1,22 +1,46 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import { CreateSampleInput } from './dto/create-sample.input';
+import { FilterSamplesQueryDto } from './dto/filter-samples-query.dto';
 import { UpdateSampleInput } from './dto/update-sample.input';
 import { Sample } from './models/sample.model';
 
+/** Datos requeridos para crear o reemplazar completamente una muestra. */
+export type SampleData = Omit<Sample, 'id'>;
+
 /**
- * Proporciona operaciones CRUD en memoria para muestras planetarias.
+ * Proporciona operaciones CRUD en memoria para muestras planetarias,
+ * compartidas entre la API REST y la API GraphQL.
  */
 @Injectable()
 export class SamplesService {
   private readonly samples = new Map<string, Sample>();
 
   /**
-   * Devuelve todas las muestras del catálogo.
-   * @returns La colección actual de muestras.
+   * Devuelve todas las muestras del catálogo, aplicando filtros opcionales si se proporcionan.
+   * @param filters Criterios opcionales de filtrado por estado, sector o propiedad.
+   * @returns La colección de muestras que cumplen los criterios.
    */
-  findAll(): Sample[] {
-    return [...this.samples.values()];
+  findAll(filters?: FilterSamplesQueryDto): Sample[] {
+    const allSamples = [...this.samples.values()];
+    if (!filters) {
+      return allSamples;
+    }
+
+    return allSamples.filter((sample) => {
+      if (filters.status !== undefined && sample.status !== filters.status) {
+        return false;
+      }
+      if (filters.sector !== undefined && sample.sector !== filters.sector) {
+        return false;
+      }
+      if (
+        filters.property !== undefined &&
+        !sample.properties.includes(filters.property)
+      ) {
+        return false;
+      }
+      return true;
+    });
   }
 
   /**
@@ -38,10 +62,32 @@ export class SamplesService {
    * @param input Campos validados de la muestra.
    * @returns La muestra creada.
    */
-  create(input: CreateSampleInput): Sample {
-    const sample: Sample = { id: randomUUID(), ...input };
+  create(input: SampleData): Sample {
+    const sample: Sample = {
+      id: randomUUID(),
+      ...input,
+      properties: [...input.properties],
+    };
     this.samples.set(sample.id, sample);
     return sample;
+  }
+
+  /**
+   * Reemplaza completamente los datos de una muestra existente conservando su identificador.
+   * @param id Identificador de la muestra que se reemplazará.
+   * @param input Conjunto completo de nuevos valores validados.
+   * @returns La muestra reemplazada.
+   * @throws NotFoundException Si no existe una muestra con ese identificador.
+   */
+  replace(id: string, input: SampleData): Sample {
+    this.findOne(id);
+    const replaced: Sample = {
+      id,
+      ...input,
+      properties: [...input.properties],
+    };
+    this.samples.set(id, replaced);
+    return replaced;
   }
 
   /**
@@ -52,11 +98,13 @@ export class SamplesService {
    */
   update(input: UpdateSampleInput): Sample {
     const current = this.findOne(input.id);
-    const changes: Partial<Omit<Sample, 'id'>> = {};
+    const changes: Partial<SampleData> = {};
     if (input.title !== undefined) changes.title = input.title;
     if (input.description !== undefined) changes.description = input.description;
     if (input.status !== undefined) changes.status = input.status;
-    if (input.properties !== undefined) changes.properties = input.properties;
+    if (input.properties !== undefined) {
+      changes.properties = [...input.properties];
+    }
     if (input.collectedAt !== undefined) changes.collectedAt = input.collectedAt;
     if (input.sector !== undefined) changes.sector = input.sector;
 

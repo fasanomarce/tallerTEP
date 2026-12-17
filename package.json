@@ -2,7 +2,7 @@
   "name": "taller-tep",
   "version": "1.0.0",
   "private": true,
-  "description": "API GraphQL para catalogar muestras de exploración planetaria",
+  "description": "Servidor NestJS con API REST y API GraphQL para catalogar muestras de exploración planetaria",
   "scripts": {
     "build": "nest build",
     "start": "nest start",
