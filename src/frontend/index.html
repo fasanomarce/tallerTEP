@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo de Muestras Planetarias</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Catálogo de Exploración Planetaria</h1>
+      <p class="subtitle">Gestión de muestras vía REST y GraphQL</p>
+    </div>
+    <div class="api-switch">
+      <label for="apiMode">Protocolo:</label>
+      <select id="apiMode">
+        <option value="rest">REST (/api/samples)</option>
+        <option value="graphql">GraphQL (/graphql)</option>
+      </select>
+      <button id="reloadBtn" type="button">Actualizar</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2 id="formTitle">Nueva muestra</h2>
+      <form id="sampleForm" class="form-grid">
+        <input type="hidden" id="sampleId" />
+        <label>
+          Título
+          <input type="text" id="title" required />
+        </label>
+        <label>
+          Estado
+          <input type="text" id="status" placeholder="Ej. ANALYZED, PENDING" required />
+        </label>
+        <label>
+          Sector
+          <input type="text" id="sector" placeholder="Ej. Jezero-04" required />
+        </label>
+        <label>
+          Recolectada en (fecha/hora)
+          <input type="text" id="collectedAt" placeholder="2026-12-17T19:00:00.000Z" required />
+        </label>
+        <label class="full-width">
+          Descripción
+          <textarea id="description" rows="2" required></textarea>
+        </label>
+        <label class="full-width">
+          Propiedades (JSON o texto)
+          <input type="text" id="properties" placeholder='{"mineral":"olivine"}' />
+        </label>
+        <div class="form-actions full-width">
+          <button type="submit" id="submitBtn">Guardar muestra</button>
+          <button type="button" id="cancelEditBtn" class="secondary hidden">Cancelar edición</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="list-header">
+        <h2>Muestras registradas</h2>
+        <input type="search" id="searchInput" placeholder="Filtrar por título, sector o estado..." />
+      </div>
+      <p id="feedbackMsg" class="feedback" role="status"></p>
+      <div id="samplesList" class="samples-grid"></div>
+    </section>
+  </main>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
