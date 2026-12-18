@@ -51,10 +51,11 @@ npm run start:dev
 
 El servidor permanece ejecutándose y se reinicia al detectar cambios. Al iniciar expone:
 
+- **Interfaz Web:** `http://localhost:3000/`
 - **API REST:** `http://localhost:3000/api/samples`
 - **API GraphQL (Playground):** `http://localhost:3000/graphql`
 
-Ambas APIs comparten el mismo servicio en memoria (`SamplesService`), por lo que cualquier muestra creada, editada o eliminada en REST se refleja de inmediato en GraphQL y viceversa. Para detener el servidor, pulsa `Ctrl+C` en la terminal.
+Ambas APIs comparten el mismo servicio en memoria (`SamplesService`), por lo que cualquier muestra creada, editada o eliminada en REST se refleja de inmediato en GraphQL y en la interfaz web. Para detener el servidor, pulsa `Ctrl+C` en la terminal.
 
 Por defecto, el servidor escucha en el puerto `3000`. Se puede cambiar mediante la variable de entorno `PORT`. En PowerShell:
 
@@ -63,7 +64,7 @@ $env:PORT = "3001"
 npm run start:dev
 ```
 
-Con ese ejemplo, los endpoints quedan en `http://localhost:3001/api/samples` y `http://localhost:3001/graphql`.
+Con ese ejemplo, los endpoints quedan en `http://localhost:3001/`, `http://localhost:3001/api/samples` y `http://localhost:3001/graphql`.
 
 ## Compilar y ejecutar en modo producción
 
@@ -292,7 +293,7 @@ src/
       samples.module.ts
     app.module.ts
     main.ts
-  frontend/                # Reservado para la interfaz web
+  frontend/                # Interfaz web estática (HTML, CSS y JS) para REST y GraphQL
 ```
 
 ## GitFlow
