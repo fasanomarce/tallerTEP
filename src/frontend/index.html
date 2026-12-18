@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Catálogo de Muestras Planetarias</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
+
 <body>
   <header class="topbar">
     <div>
@@ -33,11 +35,20 @@
         </label>
         <label>
           Estado
-          <input type="text" id="status" placeholder="Ej. ANALYZED, PENDING" required />
+          <select id="status" required>
+            <option value="Quarantined">Quarantined</option>
+            <option value="Scanning">Scanning</option>
+            <option value="Cataloged">Cataloged</option>
+            <option value="Decommissioned">Decommissioned</option>
+          </select>
         </label>
         <label>
           Sector
-          <input type="text" id="sector" placeholder="Ej. Jezero-04" required />
+          <select id="sector" required>
+            <option value="Cráter Norte">Cráter Norte</option>
+            <option value="Subsuelo Alpha">Subsuelo Alpha</option>
+            <option value="Zona Abisal">Zona Abisal</option>
+          </select>
         </label>
         <label>
           Recolectada en (fecha/hora)
@@ -47,10 +58,27 @@
           Descripción
           <textarea id="description" rows="2" required></textarea>
         </label>
-        <label class="full-width">
-          Propiedades (JSON o texto)
-          <input type="text" id="properties" placeholder='{"mineral":"olivine"}' />
-        </label>
+        <fieldset class="properties-fieldset full-width">
+          <legend>Propiedades detectadas</legend>
+          <div class="checkbox-group" id="propertiesGroup">
+            <label class="checkbox-option">
+              <input type="checkbox" name="properties" value="Radioactive" />
+              Radioactive
+            </label>
+            <label class="checkbox-option">
+              <input type="checkbox" name="properties" value="Organic" />
+              Organic
+            </label>
+            <label class="checkbox-option">
+              <input type="checkbox" name="properties" value="Crystalline" />
+              Crystalline
+            </label>
+            <label class="checkbox-option">
+              <input type="checkbox" name="properties" value="Volatile" />
+              Volatile
+            </label>
+          </div>
+        </fieldset>
         <div class="form-actions full-width">
           <button type="submit" id="submitBtn">Guardar muestra</button>
           <button type="button" id="cancelEditBtn" class="secondary hidden">Cancelar edición</button>
@@ -70,4 +98,5 @@
 
   <script src="./app.js" defer></script>
 </body>
+
 </html>
